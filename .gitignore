@@ -1,0 +1,11 @@
+node_modules/
+dist/
+data/
+.env
+.env.*
+!.env.example
+.DS_Store
+playwright-report/
+test-results/
+.arena/
+/abhigyan-barman-website.zip
