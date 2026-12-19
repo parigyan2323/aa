@@ -1,7 +1,18 @@
 import React, {useState, useEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import {ArrowDown, ArrowRight, Volume2, VolumeX, Sparkles, Heart, Gift, Stars, Instagram, Music2, X} from 'lucide-react';
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/500.css';
+import '@fontsource/dm-sans/600.css';
+import '@fontsource/dm-sans/700.css';
+import '@fontsource/playfair-display/500.css';
+import '@fontsource/playfair-display/500-italic.css';
+import '@fontsource/playfair-display/600.css';
+import '@fontsource/playfair-display/600-italic.css';
 import './style.css';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+gsap.registerPlugin(ScrollTrigger);
 
 const wishes = [
   {icon:'☀️', title:'More golden mornings', text:'Slow starts, warm sunlight, and nowhere you have to be but exactly where you are.'},
@@ -11,6 +22,20 @@ const wishes = [
 function App(){
  const [opened,setOpened]=useState(false), [music,setMusic]=useState(false), [wish,setWish]=useState(false), [sparkles,setSparkles]=useState([]);
  useEffect(()=>{const items=Array.from({length:34},(_,i)=>({left:Math.random()*100,delay:Math.random()*8,duration:8+Math.random()*12,size:2+Math.random()*4}));setSparkles(items)},[]);
+ useEffect(()=>{
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const ctx=gsap.context(()=>{
+   gsap.from('.hero-copy > *',{y:24,opacity:0,duration:.85,stagger:.12,ease:'power3.out',delay:.15});
+   gsap.from('.hero-art .arch',{y:35,scale:.94,opacity:0,duration:1.1,ease:'back.out(1.4)',delay:.25});
+   gsap.to('.sun-disc',{scale:1.08,duration:2.6,repeat:-1,yoyo:true,ease:'sine.inOut',transformOrigin:'center'});
+   gsap.to('.flower',{rotation:8,stagger:.18,duration:1.8,repeat:-1,yoyo:true,ease:'sine.inOut',transformOrigin:'50% 90%'});
+   gsap.utils.toArray('.note-section,.wish-heading,.finale > *').forEach((el)=>gsap.from(el,{y:24,opacity:0,duration:.8,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 88%',once:true}}));
+   gsap.from('.letter',{y:45,rotation:5,opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:'.letter',start:'top 85%',once:true}});
+   gsap.from('.wish-card',{y:35,opacity:0,stagger:.16,duration:.7,ease:'power2.out',scrollTrigger:{trigger:'.wish-grid',start:'top 85%',once:true}});
+   gsap.to('.orbit-note',{y:-8,repeat:-1,yoyo:true,duration:2.2,ease:'sine.inOut'});
+  });
+  return()=>ctx.revert();
+ },[]);
  const celebrate=()=>{setOpened(true);setTimeout(()=>document.getElementById('note')?.scrollIntoView({behavior:'smooth'}),300)};
  return <main>
   <div className="grain"/><div className="ambient"><span className="orb orb-a"/><span className="orb orb-b"/>{sparkles.map((s,i)=><i key={i} className="speck" style={{left:s.left+'%',animationDelay:s.delay+'s',animationDuration:s.duration+'s',width:s.size,height:s.size}}/>)}</div>
