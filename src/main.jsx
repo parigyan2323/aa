@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {ArrowDown, ArrowRight, Volume2, VolumeX, Sparkles, Heart, Gift, Stars, Instagram, Music2, X} from 'lucide-react';
 import '@fontsource/dm-sans/400.css';
@@ -21,6 +21,22 @@ const wishes = [
 ];
 function App(){
  const [opened,setOpened]=useState(false), [music,setMusic]=useState(false), [wish,setWish]=useState(false), [sparkles,setSparkles]=useState([]);
+ const musicRef=useRef(null);
+ const toggleSong=async()=>{
+  if(musicRef.current){clearTimeout(musicRef.current.timer);musicRef.current.context.close();musicRef.current=null;setMusic(false);return}
+  const AudioContext=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContext)return;
+  const context=new AudioContext();await context.resume();
+  const notes=[523.25,659.25,783.99,1046.5,783.99,659.25,587.33,698.46,880,1046.5,987.77,783.99,659.25,783.99,880,1046.5];
+  const state={context,index:0,timer:null};musicRef.current=state;setMusic(true);
+  const playNext=()=>{
+   if(musicRef.current!==state)return;
+   const frequency=notes[state.index++%notes.length], now=context.currentTime;
+   [frequency,frequency*2].forEach((hz,i)=>{const osc=context.createOscillator(),gain=context.createGain();osc.type=i?'sine':'triangle';osc.frequency.value=hz;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(i?.025:.075,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.48);osc.connect(gain);gain.connect(context.destination);osc.start(now);osc.stop(now+.5)});
+   state.timer=setTimeout(playNext,360);
+  };playNext();
+ };
+ useEffect(()=>()=>{if(musicRef.current){clearTimeout(musicRef.current.timer);musicRef.current.context.close()}},[]);
  useEffect(()=>{const items=Array.from({length:34},(_,i)=>({left:Math.random()*100,delay:Math.random()*8,duration:8+Math.random()*12,size:2+Math.random()*4}));setSparkles(items)},[]);
  useEffect(()=>{
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -39,7 +55,7 @@ function App(){
  const celebrate=()=>{setOpened(true);setTimeout(()=>document.getElementById('note')?.scrollIntoView({behavior:'smooth'}),300)};
  return <main>
   <div className="grain"/><div className="ambient"><span className="orb orb-a"/><span className="orb orb-b"/>{sparkles.map((s,i)=><i key={i} className="speck" style={{left:s.left+'%',animationDelay:s.delay+'s',animationDuration:s.duration+'s',width:s.size,height:s.size}}/>)}</div>
-  <header className="topbar"><a className="brand" href="#top"><span className="brand-icon">d.</span><span>a little something <i>for you</i></span></a><button className="sound" onClick={()=>setMusic(!music)} aria-label="Toggle music"><span className="sound-bars"><b/><b/><b/><b/></span>{music?<Volume2 size={15}/>:<VolumeX size={15}/>} <span className="sound-label">{music?'song playing':'play birthday song'}</span></button>{music&&<div className="music-pop"><div><span className="music-dot"/> NOW PLAYING <button onClick={()=>setMusic(false)} aria-label="Stop music"><X size={13}/></button></div><strong>Happy Birthday ♡</strong><small>from YouTube</small><iframe title="Happy Birthday song on YouTube" src="https://www.youtube-nocookie.com/embed/1WDJ_tS4aGg?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/></div>}</header>
+  <header className="topbar"><a className="brand" href="#top"><span className="brand-icon">d.</span><span>a little something <i>for you</i></span></a><button className="sound" onClick={toggleSong} aria-label="Toggle birthday melody"><span className="sound-bars"><b/><b/><b/><b/></span>{music?<Volume2 size={15}/>:<VolumeX size={15}/>} <span className="sound-label">{music?'song playing':'play birthday song'}</span></button>{music&&<div className="music-pop"><div><span className="music-dot"/> NOW PLAYING <button onClick={toggleSong} aria-label="Stop music"><X size={13}/></button></div><strong>Happy Birthday ♡</strong><small>Original chime melody · plays offline</small><div className="equalizer"><i/><i/><i/><i/><i/><i/><i/><i/></div></div>}</header>
   <section className="hero" id="top"><div className="hero-copy"><div className="eyebrow"><span/> A DAY MADE FOR YOU <span/></div><p className="small-date">A little note for</p><h1>Happy birthday,<br/><em>Devika.</em></h1><p className="intro">Today, the universe gets to celebrate its favourite little plot twist: <strong>you.</strong></p><button className="primary" onClick={celebrate}>Open your little surprise <ArrowRight size={17}/></button><div className="hero-foot"><span className="heart-outline">♡</span><span>made with a little extra love</span></div></div>
    <div className="hero-art"><div className="art-glow"/><div className="arch"><div className="arch-inner"><div className="sun-disc"/><div className="flower f1">✿</div><div className="flower f2">✿</div><div className="flower f3">✿</div><div className="flower f4">✿</div><div className="flower f5">✿</div><div className="flower f6">✿</div><div className="stem st1"/><div className="stem st2"/><div className="stem st3"/><div className="stem st4"/><div className="silhouette"><div className="head"/><div className="body"/></div><div className="dress"/></div><div className="arch-shadow"/></div><div className="orbit-note note-one">♡ <small>your day</small></div><div className="orbit-note note-two">✧</div><div className="caption-card"><span>another trip</span><strong>around the sun ☼</strong></div><div className="mini-star">✳</div></div>
    <button className="scroll-cue" onClick={()=>document.getElementById('note').scrollIntoView({behavior:'smooth'})}><span>SCROLL TO THE GOOD STUFF</span><ArrowDown size={15}/></button>
